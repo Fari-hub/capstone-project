@@ -1,0 +1,120 @@
+/*
+  # Virtual Classroom Database Schema
+
+  1. New Tables
+    - `users`
+      - Stores user accounts (students, teachers, parents)
+      - id (uuid, primary key)
+      - email (text, unique)
+      - username (text)
+      - password (text, hashed)
+      - role (text: student, teacher, parent)
+      - created_at (timestamp)
+      
+    - `activities`
+      - Stores classroom activities/lessons
+      - id (uuid, primary key)
+      - user_id (uuid, foreign key)
+      - title (text)
+      - description (text)
+      - type (text: colors, shapes, numbers, alphabet, animals, music)
+      - created_at (timestamp)
+      
+    - `progress`
+      - Tracks student progress on activities
+      - id (uuid, primary key)
+      - user_id (uuid, foreign key)
+      - activity_id (text)
+      - score (numeric)
+      - completed (boolean)
+      - timestamp (timestamp)
+
+  2. Security
+    - Enable RLS on all tables
+    - Add policies for user data access
+    - Users can only see their own activities and progress
+    - Teachers can view student progress
+*/
+
+CREATE TABLE IF NOT EXISTS users (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  email text UNIQUE NOT NULL,
+  username text NOT NULL,
+  password text NOT NULL,
+  role text DEFAULT 'student' CHECK (role IN ('student', 'teacher', 'parent')),
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS activities (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title text NOT NULL,
+  description text,
+  type text NOT NULL,
+  created_at timestamptz DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS progress (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  activity_id text NOT NULL,
+  score numeric DEFAULT 0,
+  completed boolean DEFAULT false,
+  timestamp timestamptz DEFAULT now()
+);
+
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE activities ENABLE ROW LEVEL SECURITY;
+ALTER TABLE progress ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view own profile"
+  ON users FOR SELECT
+  TO authenticated
+  USING (auth.uid() = id);
+
+CREATE POLICY "Users can update own profile"
+  ON users FOR UPDATE
+  TO authenticated
+  USING (auth.uid() = id)
+  WITH CHECK (auth.uid() = id);
+
+CREATE POLICY "Users can create activities"
+  ON activities FOR INSERT
+  TO authenticated
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can view own activities"
+  ON activities FOR SELECT
+  TO authenticated
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can update own activities"
+  ON activities FOR UPDATE
+  TO authenticated
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can delete own activities"
+  ON activities FOR DELETE
+  TO authenticated
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can create progress records"
+  ON progress FOR INSERT
+  TO authenticated
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can view own progress"
+  ON progress FOR SELECT
+  TO authenticated
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can update own progress"
+  ON progress FOR UPDATE
+  TO authenticated
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE INDEX IF NOT EXISTS idx_activities_user_id ON activities(user_id);
+CREATE INDEX IF NOT EXISTS idx_progress_user_id ON progress(user_id);
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Classroom</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="classroom-page">
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <h1>🎨 Virtual Classroom</h1>
+            </div>
+            <div class="navbar-info">
+                <span class="user-greeting">👋 Hello, <strong>{{ username }}</strong>!</span>
+                <span class="user-role">Role: <strong>{{ role }}</strong></span>
+                <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="classroom-container">
+        <aside class="sidebar">
+            <div class="sidebar-menu">
+                <button class="menu-btn active" data-section="activities">
+                    <span class="icon">📚</span>
+                    <span>Activities</span>
+                </button>
+                <button class="menu-btn" data-section="games">
+                    <span class="icon">🎮</span>
+                    <span>Games</span>
+                </button>
+                <button class="menu-btn" data-section="progress">
+                    <span class="icon">⭐</span>
+                    <span>Progress</span>
+                </button>
+                <button class="menu-btn" data-section="chat">
+                    <span class="icon">💬</span>
+                    <span>Chat</span>
+                </button>
+            </div>
+        </aside>
+
+        <main class="classroom-content">
+            <!-- Activities Section -->
+            <section id="activities" class="content-section active">
+                <div class="section-header">
+                    <h2>📚 Classroom Activities</h2>
+                    <button class="btn-create-activity" style="display: none;">+ Create Activity</button>
+                </div>
+
+                <div class="activities-grid">
+                    <div class="activity-card" onclick="loadActivity('colors')">
+                        <div class="activity-icon">🌈</div>
+                        <h3>Learn Colors</h3>
+                        <p>Discover beautiful colors!</p>
+                    </div>
+
+                    <div class="activity-card" onclick="loadActivity('shapes')">
+                        <div class="activity-icon">🔺</div>
+                        <h3>Shapes Fun</h3>
+                        <p>Match and learn shapes!</p>
+                    </div>
+
+                    <div class="activity-card" onclick="loadActivity('numbers')">
+                        <div class="activity-icon">1️⃣</div>
+                        <h3>Number Friends</h3>
+                        <p>Count and play with numbers!</p>
+                    </div>
+
+                    <div class="activity-card" onclick="loadActivity('alphabet')">
+                        <div class="activity-icon">🔤</div>
+                        <h3>ABC Learning</h3>
+                        <p>Explore the alphabet!</p>
+                    </div>
+
+                    <div class="activity-card" onclick="loadActivity('animals')">
+                        <div class="activity-icon">🐻</div>
+                        <h3>Animal Friends</h3>
+                        <p>Learn about animals!</p>
+                    </div>
+
+                    <div class="activity-card" onclick="loadActivity('music')">
+                        <div class="activity-icon">🎵</div>
+                        <h3>Music Time</h3>
+                        <p>Sing and make sounds!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Games Section -->
+            <section id="games" class="content-section">
+                <div class="section-header">
+                    <h2>🎮 Fun Games</h2>
+                </div>
+
+                <div class="games-grid">
+                    <div class="game-card" onclick="startGame('matching')">
+                        <div class="game-icon">🎯</div>
+                        <h3>Memory Match</h3>
+                        <p>Find matching pairs!</p>
+                    </div>
+
+                    <div class="game-card" onclick="startGame('puzzle')">
+                        <div class="game-icon">🧩</div>
+                        <h3>Puzzle Quest</h3>
+                        <p>Complete the puzzles!</p>
+                    </div>
+
+                    <div class="game-card" onclick="startGame('drawing')">
+                        <div class="game-icon">🎨</div>
+                        <h3>Draw & Create</h3>
+                        <p>Paint your imagination!</p>
+                    </div>
+
+                    <div class="game-card" onclick="startGame('quiz')">
+                        <div class="game-icon">❓</div>
+                        <h3>Quiz Master</h3>
+                        <p>Answer fun questions!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Progress Section -->
+            <section id="progress" class="content-section">
+                <div class="section-header">
+                    <h2>⭐ Your Progress</h2>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-stats">
+                        <div class="stat-card">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-info">
+                                <p class="stat-label">Total Activities</p>
+                                <p class="stat-value" id="totalActivities">0</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-info">
+                                <p class="stat-label">Completed</p>
+                                <p class="stat-value" id="completedActivities">0</p>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">⭐</div>
+                            <div class="stat-info">
+                                <p class="stat-label">Total Stars</p>
+                                <p class="stat-value" id="totalStars">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="progress-list" id="progressList">
+                        <p class="loading-text">Loading your progress...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chat Section -->
+            <section id="chat" class="content-section">
+                <div class="section-header">
+                    <h2>💬 Classroom Chat</h2>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message system-message">
+                            <p>👋 Welcome to the classroom chat!</p>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <input type="text" id="chatInput" placeholder="Type a message..." class="chat-input">
+                        <button onclick="sendMessage()" class="btn-send">Send 📨</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Activity Modal -->
+    <div id="activityModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="activityContent"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

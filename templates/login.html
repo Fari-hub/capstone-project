@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Classroom - Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>🎨 Virtual Classroom</h1>
+                <p>Where Learning is Fun!</p>
+            </div>
+
+            <div class="auth-forms">
+                <div class="form-toggle">
+                    <button class="toggle-btn active" data-form="login">Login</button>
+                    <button class="toggle-btn" data-form="signup">Sign Up</button>
+                </div>
+
+                <form id="loginForm" class="auth-form active">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" name="email" required placeholder="your@email.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" name="password" required placeholder="Enter password">
+                    </div>
+
+                    <button type="submit" class="btn-primary">Login</button>
+                    <div class="message" id="loginMessage"></div>
+                </form>
+
+                <form id="signupForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="signupUsername">Username</label>
+                        <input type="text" id="signupUsername" name="username" required placeholder="Choose a username">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupEmail">Email</label>
+                        <input type="email" id="signupEmail" name="email" required placeholder="your@email.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" name="password" required placeholder="Create password">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signupRole">I am a:</label>
+                        <select id="signupRole" name="role" required>
+                            <option value="student">Student</option>
+                            <option value="teacher">Teacher</option>
+                            <option value="parent">Parent</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Sign Up</button>
+                    <div class="message" id="signupMessage"></div>
+                </form>
+            </div>
+
+            <div class="demo-section">
+                <p>🎯 Quick Demo Accounts:</p>
+                <div class="demo-accounts">
+                    <button class="demo-btn" data-email="student@demo.com" data-password="demo123">Student Demo</button>
+                    <button class="demo-btn" data-email="teacher@demo.com" data-password="demo123">Teacher Demo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
